@@ -14,8 +14,10 @@
  *   STRIPE_SECRET_KEY  secret. A restricted key with: Products read, Prices read,
  *                      Checkout Sessions write. Never put it in the repo.
  *   SITE_URL           https://rooseveltwashington.art
- *   SHIPPING_RATE_ID   optional. A Stripe shipping rate id (shr_...). Leave unset
- *                      for no shipping charge.
+ *   SHIPPING_CENTS     flat shipping charge per order, in cents (1500 = $15).
+ *                      Unset or 0 means no shipping charge.
+ *   SHIPPING_RATE_ID   optional. A Stripe shipping rate id (shr_...) to use
+ *                      instead of SHIPPING_CENTS.
  *   SHIP_TO            optional. Comma-separated country codes. Default "US".
  */
 
@@ -140,7 +142,14 @@ async function checkout(request, env, headers) {
   }
   String(env.SHIP_TO || "US").split(",").map((c) => c.trim().toUpperCase()).filter(Boolean)
     .forEach((c, n) => p.set(`shipping_address_collection[allowed_countries][${n}]`, c));
+  const shipCents = Math.round(Number(env.SHIPPING_CENTS));
   if (env.SHIPPING_RATE_ID) p.set("shipping_options[0][shipping_rate]", env.SHIPPING_RATE_ID);
+  else if (shipCents > 0) {
+    p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
+    p.set("shipping_options[0][shipping_rate_data][display_name]", "Shipping within the United States");
+    p.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(shipCents));
+    p.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd");
+  }
   p.set("phone_number_collection[enabled]", "true");
   p.set("metadata[source]", "rooseveltwashington.art");
 

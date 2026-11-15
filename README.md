@@ -53,7 +53,7 @@ Stripe is the catalogue. A print can be bought online when Stripe has an active 
 Set up once:
 
 1. Stripe: create a restricted API key with Products read, Prices read and Checkout Sessions write.
-2. Cloudflare: deploy the Worker (`cd worker && npx wrangler deploy`, or paste `worker/index.js` into a new Worker in the dashboard). Add the key as the secret `STRIPE_SECRET_KEY`. Variables: `SITE_URL` (`https://rooseveltwashington.art`), `SHIP_TO` (`US`), and optionally `SHIPPING_RATE_ID` (a shipping rate created in Stripe; unset means no shipping charge).
+2. Cloudflare: deploy the Worker (`cd worker && npx wrangler deploy`, or paste `worker/index.js` into a new Worker in the dashboard). Add the key as the secret `STRIPE_SECRET_KEY`. Variables: `SITE_URL` (`https://rooseveltwashington.art`), `SHIP_TO` (`US`), and `SHIPPING_CENTS` (`1500`, a flat $15 shipping charge per order; unset means no charge).
 3. In `data/site.json` set `stripe.enabled: true` and `stripe.api` to the Worker's address (no trailing slash). Rebuild and push.
 4. Stripe: Settings > Business > Customer emails: turn on emails for successful payments and refunds.
 
