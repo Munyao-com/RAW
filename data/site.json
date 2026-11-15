@@ -12,7 +12,7 @@
   "year": "2026",
   "noindex": false,
   "stripe": {
-    "enabled": false,
-    "api": ""
+    "enabled": true,
+    "api": "https://rw-checkout.rooseveltartgallery.workers.dev"
   }
 }
