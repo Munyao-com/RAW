@@ -88,5 +88,5 @@ Settings that live in the repo's Pages settings, not in the code: custom domain 
 ## Before launch
 
 - Replace the 800 px artwork files with full-resolution scans or photos.
-- Fill `[EDITION SIZE]` and `[PAPER STOCK]`.
+- Fill `edition` (the number of prints in each set) in `data/products.json`. While it is empty the page says "Limited edition".
 - Confirm the work titles with Roosevelt (his file names were used).

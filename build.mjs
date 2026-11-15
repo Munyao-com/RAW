@@ -63,7 +63,7 @@ function page({ file, template, title, description, canonical, ogImage, pageId, 
   console.log("built", file);
 }
 
-const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}`, title_attr: esc(p.title) });
+const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}`, title_attr: esc(p.title), edition_text: p.edition ? `Limited set of ${p.edition}` : "Limited edition" });
 const P = products.map(decorate);
 const bySlug = Object.fromEntries(P.map((p) => [p.slug, p]));
 const printUrl = (p, base = "") => `${base}prints/${p.slug}.html`;
