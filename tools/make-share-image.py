@@ -48,7 +48,7 @@ d.text((x, 310), "Every piece by", font=f_mid, fill=WHITE)
 d.text((x, 352), "his own hand.", font=f_mid, fill=WHITE)
 d.line([(x, 430), (x + 72, 430)], fill=GOLD, width=2)
 d.text((x, 452), "rooseveltwashington.art", font=font(22), fill=BONE)
-d.text((x, 486), "Innocence · limited prints · originals by inquiry", font=font(15), fill=STONE)
+d.text((x, 486), "Innocence · signed prints · originals by inquiry", font=font(15), fill=STONE)
 
 # Tricolor hairline at the bottom
 third = W // 3

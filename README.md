@@ -35,7 +35,7 @@ npm run dev       # build + local preview at http://localhost:4173
    - `slug` — lowercase, hyphens; becomes the page URL `prints/<slug>.html`
    - `number` — two digits, in release order
    - `title`, `medium`, `year`, `subject`, `tags` (`family`, `landscape`, `black-and-white`)
-   - `price` (number), `size`, `edition`, `paper`
+   - `price` (number), `size`, `paper` (prints are open editions; the `edition` field is not shown)
    - `image`, `alt`, `story`, optional `short` (one line used on Home)
    - `details` — two detail crops: `position` (CSS object-position) and `zoom`
    - `context` — optional photos of the piece in the studio or on a wall
@@ -59,7 +59,7 @@ Set up once:
 
 Adding a print to the shop after that: add it to `data/products.json` as below, and create the product in Stripe with the same title, a price and a photo. No ids to copy.
 
-Checkout collects a US shipping address and a phone number. Buyers elsewhere are pointed to the email address in the cart. Stripe does not count stock: when an edition sells out, archive the product in Stripe and the button changes to "Ask about this print" within a minute.
+Checkout collects a US shipping address and a phone number. Buyers elsewhere are pointed to the email address in the cart. Stripe does not count stock: to stop selling a print, archive the product in Stripe and the button changes to "Ask about this print" within a minute.
 
 Until `stripe.enabled` is true, the buttons are inert and show "Checkout opens soon" when clicked.
 
@@ -88,5 +88,4 @@ Settings that live in the repo's Pages settings, not in the code: custom domain 
 ## Before launch
 
 - Replace the 800 px artwork files with full-resolution scans or photos.
-- Fill `edition` (the number of prints in each set) in `data/products.json`. While it is empty the page says "Limited edition".
 - Confirm the work titles with Roosevelt (his file names were used).

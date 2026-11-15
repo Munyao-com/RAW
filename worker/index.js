@@ -19,6 +19,8 @@
  *   SHIPPING_RATE_ID   optional. A Stripe shipping rate id (shr_...) to use
  *                      instead of SHIPPING_CENTS.
  *   SHIP_TO            optional. Comma-separated country codes. Default "US".
+ *   STRIPE_TEST_KEY    optional secret. A Stripe test-mode key. With it, opening the
+ *                      site with ?test=1 sends checkout to Stripe test mode.
  */
 
 const STRIPE = "https://api.stripe.com/v1";
@@ -112,7 +114,7 @@ async function catalog(env, headers) {
   return json({ items: pub }, 200, { ...headers, "Cache-Control": "public, max-age=60" });
 }
 
-async function checkout(request, env, headers) {
+async function checkout(request, env, headers, test) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "The cart could not be read." }, 400, headers); }
   const wanted = Array.isArray(body && body.items) ? body.items.slice(0, MAX_LINES) : [];
@@ -136,7 +138,14 @@ async function checkout(request, env, headers) {
   p.set("cancel_url", `${site}/shop.html?order=cancelled`);
   let i = 0;
   for (const [slug, qty] of lines) {
-    p.set(`line_items[${i}][price]`, items[slug].price_id);
+    if (test) {
+      // Test mode has no products of its own: describe each line from the live catalogue.
+      p.set(`line_items[${i}][price_data][currency]`, items[slug].currency);
+      p.set(`line_items[${i}][price_data][unit_amount]`, String(items[slug].amount));
+      p.set(`line_items[${i}][price_data][product_data][name]`, `${items[slug].name} (test)`);
+    } else {
+      p.set(`line_items[${i}][price]`, items[slug].price_id);
+    }
     p.set(`line_items[${i}][quantity]`, String(qty));
     i++;
   }
@@ -153,7 +162,7 @@ async function checkout(request, env, headers) {
   p.set("phone_number_collection[enabled]", "true");
   p.set("metadata[source]", "rooseveltwashington.art");
 
-  const session = await stripe(env, "POST", "/checkout/sessions", p);
+  const session = await stripe(test ? { STRIPE_SECRET_KEY: env.STRIPE_TEST_KEY } : env, "POST", "/checkout/sessions", p);
   return json({ url: session.url }, 200, headers);
 }
 
@@ -168,7 +177,10 @@ export default {
       if (request.method === "POST" && path.endsWith("/checkout")) {
         // Browsers always send Origin on a cross-site POST; refuse anything that is not the site.
         if (!allowedOrigins(env).includes(request.headers.get("Origin") || "")) return json({ error: "Not allowed." }, 403, headers);
-        return await checkout(request, env, headers);
+        // ?mode=test pays with Stripe's test cards through STRIPE_TEST_KEY. No real money moves.
+        const test = new URL(request.url).searchParams.get("mode") === "test";
+        if (test && !env.STRIPE_TEST_KEY) return json({ error: "Test mode is not set up." }, 503, headers);
+        return await checkout(request, env, headers, test);
       }
       return json({ error: "Not found." }, 404, headers);
     } catch (err) {

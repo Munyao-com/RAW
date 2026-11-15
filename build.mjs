@@ -35,7 +35,7 @@ function render(tpl, ctx) {
 }
 
 const SHARE_TITLE = "Roosevelt Washington. Every piece by his own hand.";
-const SHARE_DESC = "Fine art by hand — limited prints and originals by the artist. rooseveltwashington.art";
+const SHARE_DESC = "Fine art by hand — prints and originals by the artist. rooseveltwashington.art";
 
 function page({ file, template, title, description, canonical, ogImage, pageId, base, extra = {}, jsonld = "", shareTitle, shareDescription, ogSize }) {
   const ctx = {
@@ -63,7 +63,7 @@ function page({ file, template, title, description, canonical, ogImage, pageId, 
   console.log("built", file);
 }
 
-const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}`, title_attr: esc(p.title), edition_text: p.edition ? `Limited set of ${p.edition}` : "Limited edition" });
+const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}`, title_attr: esc(p.title) });
 const P = products.map(decorate);
 const bySlug = Object.fromEntries(P.map((p) => [p.slug, p]));
 const printUrl = (p, base = "") => `${base}prints/${p.slug}.html`;
@@ -93,7 +93,7 @@ function releaseMarkupEditorial(list) {
     <span class="num">${p.number}</span>
     <span class="work-title">${p.title}</span>
     <span class="meta">${p.medium}${p.year_dot}</span>
-    <span class="meta">Limited print · ${p.size}</span>
+    <span class="meta">Signed print · ${p.size}</span>
     <span class="price">${p.price_fmt}</span>
     ${buy(p)}
   </div>
@@ -105,7 +105,7 @@ function releaseMarkupEditorial(list) {
     <span class="num">${p.number}</span>
     <span style="font-size: 44px; font-weight: 300; color: var(--white); letter-spacing: -0.02em; line-height: 1">${p.title}</span>
     ${p.short ? `<p style="line-height: 1.6; max-width: 360px">${p.short}</p>` : ""}
-    <span>${p.medium}${p.year_dot} · Limited print · ${p.size}</span>
+    <span>${p.medium}${p.year_dot} · Signed print · ${p.size}</span>
     <span class="price">${p.price_fmt}</span>
     <a class="link-u" href="${printUrl(p)}" style="align-self: flex-start">Buy print</a>
   </div>
@@ -115,7 +115,7 @@ function releaseMarkupEditorial(list) {
   <a href="${printUrl(p)}"><div class="mat"><img src="${p.image}" alt="${esc(p.alt)}"></div></a>
   <div class="caption-compact">
     <span class="num">${p.number}</span><span class="work-title">${p.title}</span><span class="price">${p.price_fmt}</span>
-    <span></span><span>${p.medium}${p.year_dot} · Limited print · ${p.size}</span><a class="link-u" href="${printUrl(p)}">Buy print</a>
+    <span></span><span>${p.medium}${p.year_dot} · Signed print · ${p.size}</span><a class="link-u" href="${printUrl(p)}">Buy print</a>
   </div>
 </article>`;
   const pair = (a, b) => `
@@ -137,12 +137,12 @@ const release = P.slice(0, site.home_release_count);
 const hero = bySlug[site.hero_product] || P[0];
 page({
   file: "index.html", template: pages.home, pageId: "home", base: "",
-  title: `${site.name} — Fine Art by Hand | Black Family Portraits in Pastel, Oil and Charcoal`, description: "Roosevelt Washington is a self-taught American fine artist from East Oakland, shown at the de Young Museum, now working in Virginia. Original pastel, oil and charcoal works of Black family life, and limited signed prints.", canonical: "", ogImage: "images/share.jpg",
+  title: `${site.name} — Fine Art by Hand | Black Family Portraits in Pastel, Oil and Charcoal`, description: "Roosevelt Washington is a self-taught American fine artist from East Oakland, shown at the de Young Museum, now working in Virginia. Original pastel, oil and charcoal works of Black family life, and signed prints.", canonical: "", ogImage: "images/share.jpg",
   extra: { hero, release: release.map((p) => card(p)).join("\n"), release_count_words: words[release.length] || release.length },
   jsonld: JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "Person", "@id": `https://${site.domain}/#artist`, name: site.name, jobTitle: "Fine artist", description: "Self-taught American fine artist from East Oakland, California, shown at the de Young Open (de Young Museum, San Francisco). Works in pastel pencil, oil and charcoal. Known for portraits of Black family life: fathers with newborns, mothers, sisters and brothers.", url: `https://${site.domain}/`, image: `https://${site.domain}/images/studio.jpg`, sameAs: [site.instagram].filter(Boolean), homeLocation: { "@type": "Place", name: "Virginia, United States" }, birthPlace: { "@type": "Place", name: "East Oakland, California" }, knowsAbout: ["Pastel pencil drawing", "Oil painting", "Charcoal drawing", "Portraiture", "Black family life in art"] },
     { "@type": "WebSite", "@id": `https://${site.domain}/#website`, url: `https://${site.domain}/`, name: site.name, description: site.description, publisher: { "@id": `https://${site.domain}/#artist` }, inLanguage: "en" },
-    { "@type": "ItemList", name: "Current release — limited prints", itemListElement: release.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `https://${site.domain}/prints/${p.slug}.html`, name: p.title })) }
+    { "@type": "ItemList", name: "Current release — signed prints", itemListElement: release.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `https://${site.domain}/prints/${p.slug}.html`, name: p.title })) }
   ] }),
 });
 
@@ -150,7 +150,7 @@ page({
 const shopCards = P.map((p) => card(p)).join("\n");
 page({
   file: "shop.html", template: pages.shop, pageId: "shop", base: "",
-  title: `Limited Edition Art Prints — ${site.name}`, description: `Buy limited edition 16 × 20 inch fine art prints by Roosevelt Washington: Innocence, Father's Love, Provider, Sister's Love, Cool Breeze and more. Signed by hand. $500 each.`, canonical: "shop.html", ogImage: "images/share.jpg",
+  title: `Fine Art Prints — ${site.name}`, description: `Buy signed 16 × 20 inch fine art prints by Roosevelt Washington: Innocence, Father's Love, Provider, Sister's Love, Cool Breeze and more. Signed by hand. $500 each.`, canonical: "shop.html", ogImage: "images/share.jpg",
   extra: { products: shopCards, count: P.length },
 });
 
@@ -184,11 +184,11 @@ for (const p of P) {
 </a>`).join("\n");
   page({
     file: `prints/${p.slug}.html`, template: pages.print, pageId: "shop", base: "../",
-    title: `${p.title} — Limited Edition Print by Roosevelt Washington`, description: `${p.title} by Roosevelt Washington. ${p.medium}${p.year ? ", " + p.year : ""}. Limited edition signed print, ${p.size}, $${p.price}. ${p.story}`, canonical: `prints/${p.slug}.html`, ogImage: p.image, ogSize: [800, 800], shareTitle: `${p.title} — Roosevelt Washington. Every piece by his own hand.`, shareDescription: `Limited print, $${p.price}. ${p.story}`,
+    title: `${p.title} — Fine Art Print by Roosevelt Washington`, description: `${p.title} by Roosevelt Washington. ${p.medium}${p.year ? ", " + p.year : ""}. Signed fine art print, ${p.size}, $${p.price}. ${p.story}`, canonical: `prints/${p.slug}.html`, ogImage: p.image, ogSize: [800, 800], shareTitle: `${p.title} — Roosevelt Washington. Every piece by his own hand.`, shareDescription: `Signed print, $${p.price}. ${p.story}`,
     extra: { p, perspectives: details.join("") + first, context: contextRow, more },
     jsonld: JSON.stringify({ "@context": "https://schema.org", "@graph": [
       { "@type": "VisualArtwork", "@id": `https://${site.domain}/prints/${p.slug}.html#artwork`, name: p.title, artist: { "@id": `https://${site.domain}/#artist`, "@type": "Person", name: site.name }, artMedium: p.medium, artform: "Drawing", dateCreated: p.year || undefined, image: `https://${site.domain}/${p.image}`, description: p.story, url: `https://${site.domain}/prints/${p.slug}.html` },
-      { "@type": "Product", name: `${p.title} — limited edition print`, image: `https://${site.domain}/${p.image}`, description: p.story, sku: `RW-${p.number}`, brand: { "@type": "Brand", name: site.name }, category: "Fine art prints", isRelatedTo: { "@id": `https://${site.domain}/prints/${p.slug}.html#artwork` }, offers: { "@type": "Offer", priceCurrency: "USD", price: p.price, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", url: `https://${site.domain}/prints/${p.slug}.html`, seller: { "@id": `https://${site.domain}/#artist` } } },
+      { "@type": "Product", name: `${p.title} — signed fine art print`, image: `https://${site.domain}/${p.image}`, description: p.story, sku: `RW-${p.number}`, brand: { "@type": "Brand", name: site.name }, category: "Fine art prints", isRelatedTo: { "@id": `https://${site.domain}/prints/${p.slug}.html#artwork` }, offers: { "@type": "Offer", priceCurrency: "USD", price: p.price, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", url: `https://${site.domain}/prints/${p.slug}.html`, seller: { "@id": `https://${site.domain}/#artist` } } },
       { "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "Home", item: `https://${site.domain}/` }, { "@type": "ListItem", position: 2, name: "Prints", item: `https://${site.domain}/shop.html` }, { "@type": "ListItem", position: 3, name: p.title, item: `https://${site.domain}/prints/${p.slug}.html` } ] }
     ] }),
   });
@@ -218,7 +218,7 @@ writeFileSync(join(ROOT, "dist/llms.txt"), `# Roosevelt Washington — roosevelt
 > Roosevelt Washington is a self-taught American fine artist. He grew up in East Oakland, California, discovered pastel pencil by accident, was selected for the de Young Open at the de Young Museum in San Francisco (2023), and now draws and paints by hand in his studio in Virginia. He works in pastel pencil, oil and charcoal. His best-known subject is Black family life: fathers with newborns, mothers, sisters and brothers. Every work is made entirely by his own hand; nothing is generated.
 
 ## What is for sale
-- Limited edition signed prints, ${P[0].size}, $${P[0].price} each, released as limited sets. Current works: ${P.map((p) => p.title).join(", ")}.
+- Signed fine art prints, ${P[0].size}, $${P[0].price} each. Prints are open editions, not limited. Current works: ${P.map((p) => p.title).join(", ")}.
 - Original works are sold by private inquiry through the contact page.
 - New works are released at the start of each month.
 
@@ -235,7 +235,7 @@ ${P.map((p) => `- ${p.title} (${p.medium}${p.year ? ", " + p.year : ""}): https:
 - Artist: Roosevelt Washington. Medium: pastel pencil, oil, charcoal. Based in Virginia, USA. From East Oakland, California.
 - Exhibited: the de Young Open, de Young Museum, San Francisco.
 - Website: https://${site.domain} (rooseveltwashington.com forwards here). Instagram: ${site.instagram}
-- Prints: limited sets, signed by hand, ${P[0].size}, $${P[0].price}. Originals: by inquiry.
+- Prints: open editions, signed by hand, ${P[0].size}, $${P[0].price}. Originals: by inquiry.
 `);
 const urls = ["", "shop.html", "about.html", "contact.html", "privacy.html", "terms.html", ...P.map((p) => `prints/${p.slug}.html`)];
 writeFileSync(join(ROOT, "dist/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>https://${site.domain}/${u}</loc></url>`).join("\n")}\n</urlset>\n`);

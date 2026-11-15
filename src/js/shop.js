@@ -196,6 +196,13 @@
   var MAX_QTY = 10;
   var catalog = null; // { slug: { name, amount, currency } } once loaded
   var notice2 = ""; // one line shown at the top of the cart (thanks, errors)
+  // Test mode: open any page with ?test=1 to pay with Stripe test cards (?test=0 turns it off).
+  var testMode = false;
+  try {
+    var t = /[?&]test=([01])/.exec(location.search);
+    if (t) { if (t[1] === "1") sessionStorage.setItem("rw_test", "1"); else sessionStorage.removeItem("rw_test"); }
+    testMode = sessionStorage.getItem("rw_test") === "1";
+  } catch (e) {}
 
   function load() {
     try {
@@ -231,6 +238,7 @@
     x.addEventListener("click", closeCart);
     head.appendChild(x);
     panel.appendChild(head);
+    if (testMode) panel.appendChild(el("p", "cart-note", "Test mode. Checkout uses Stripe test cards and no real payment is taken."));
     if (notice2) { var n = el("p", "cart-note", notice2); n.setAttribute("role", "status"); panel.appendChild(n); }
 
     if (!cart.length) {
@@ -250,7 +258,7 @@
       row.appendChild(thumb);
       var info = el("div", "cart-info");
       info.appendChild(el("span", "cart-title", line.title));
-      info.appendChild(el("span", "cart-meta", "Limited print · " + money(unit(line))));
+      info.appendChild(el("span", "cart-meta", "Signed print · " + money(unit(line))));
       var qty = el("div", "cart-qty");
       var minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "One fewer of " + line.title);
       var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "One more of " + line.title);
@@ -302,7 +310,7 @@
   function checkout(btn) {
     btn.disabled = true;
     btn.textContent = "Opening checkout";
-    fetch(api + "/checkout", {
+    fetch(api + "/checkout" + (testMode ? "?mode=test" : ""), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: cart.map(function (l) { return { slug: l.slug, quantity: l.qty }; }) }),
