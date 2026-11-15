@@ -1,16 +1,13 @@
-/* Shopify checkout for rooseveltwashington.art
+/* rooseveltwashington.art — lightbox, contact form, share, shop filters, cart.
  *
- * The site is static. Shopify handles the cart, payment, inventory and order emails.
- * Until data/site.json has shopify.enabled = true with a store domain and a
- * Storefront access token, "Add to cart" buttons stay inert and a note is logged.
- *
- * Wiring plan (Shopify Buy Button JS SDK, loaded only when enabled):
- *   1. Each print page carries data-product="<slug>" and data-shopify-id="<product id>".
- *   2. On load we create one ShopifyBuy client and a shared cart (toggle in the header).
- *   3. "Add to cart" adds the product's single 16x20 variant with the chosen quantity.
+ * The site is static. The cart lives in the visitor's browser; Stripe takes the
+ * payment on its own hosted checkout page and emails the receipt. The only server
+ * piece is the small Cloudflare Worker in worker/index.js, which holds the Stripe
+ * key. Until data/site.json has stripe.enabled = true and stripe.api (the Worker's
+ * address), "Add to cart" stays inert.
  */
 (function () {
-  var config = __SHOPIFY_CONFIG__;
+  var config = __SHOP_CONFIG__;
   var cartCount = document.querySelector("[data-cart-count]");
   var product = document.querySelector("[data-product]");
   var addBtn = document.querySelector("[data-add-to-cart]");
@@ -157,7 +154,7 @@
     });
   });
 
-  // Shop page filters (pure client-side, no Shopify needed).
+  // Shop page filters (pure client-side).
   var filter = document.querySelector("[data-filter]");
   var grid = document.querySelector("[data-shop-grid]");
   if (filter && grid) {
@@ -179,7 +176,10 @@
     });
   }
 
-  if (!config || !config.enabled) {
+  // ---------- Cart and checkout ----------
+  // The cart lives in this browser (local storage). "Check out" hands it to the
+  // checkout Worker (worker/index.js), which opens Stripe's hosted payment page.
+  if (!config || !config.enabled || !config.api) {
     if (addBtn) {
       addBtn.addEventListener("click", function () {
         addBtn.textContent = "Checkout opens soon";
@@ -189,41 +189,181 @@
     return;
   }
 
-  var s = document.createElement("script");
-  s.src = "https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js";
-  s.onload = init;
-  document.head.appendChild(s);
+  var api = String(config.api).replace(/\/+$/, "");
+  var scriptEl = document.querySelector('script[src$="js/shop.js"]');
+  var base = scriptEl ? scriptEl.getAttribute("src").replace(/js\/shop\.js$/, "") : "";
+  var KEY = "rw_cart_v1";
+  var MAX_QTY = 10;
+  var catalog = null; // { slug: { name, amount, currency } } once loaded
+  var notice2 = ""; // one line shown at the top of the cart (thanks, errors)
 
-  function init() {
-    var client = window.ShopifyBuy.buildClient({
-      domain: config.domain,
-      storefrontAccessToken: config.storefront_access_token,
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(v) ? v.filter(function (l) { return l && l.slug && l.qty >= 1; }) : [];
+    } catch (e) { return []; }
+  }
+  var cart = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function money(n) { return "$" + (Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2)); }
+  function unit(line) { return catalog && catalog[line.slug] ? catalog[line.slug].amount / 100 : Number(line.price) || 0; }
+  function count() { return cart.reduce(function (n, l) { return n + l.qty; }, 0); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  var drawer = el("div", "cart-drawer");
+  drawer.setAttribute("role", "dialog");
+  drawer.setAttribute("aria-label", "Your cart");
+  var panel = el("div", "cart-panel");
+  drawer.appendChild(panel);
+  document.body.appendChild(drawer);
+  function openCart() { render(); drawer.classList.add("is-open"); document.body.style.overflow = "hidden"; }
+  function closeCart() { drawer.classList.remove("is-open"); document.body.style.overflow = ""; notice2 = ""; }
+  drawer.addEventListener("click", function (e) { if (e.target === drawer) closeCart(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("is-open")) closeCart(); });
+
+  function render() {
+    if (cartCount) cartCount.textContent = count();
+    panel.textContent = "";
+    var head = el("div", "cart-head");
+    head.appendChild(el("p", "label label-gold", "Your prints"));
+    var x = el("button", "cart-close", "Close");
+    x.type = "button";
+    x.addEventListener("click", closeCart);
+    head.appendChild(x);
+    panel.appendChild(head);
+    if (notice2) { var n = el("p", "cart-note", notice2); n.setAttribute("role", "status"); panel.appendChild(n); }
+
+    if (!cart.length) {
+      panel.appendChild(el("p", "cart-empty", "Your cart is empty."));
+      var browse = el("a", "btn btn-ghost btn-block", "See the prints");
+      browse.href = base + "shop.html";
+      panel.appendChild(browse);
+      return;
+    }
+
+    var list = el("div", "cart-lines");
+    cart.forEach(function (line) {
+      var row = el("div", "cart-line");
+      var img = el("img");
+      img.src = base + line.image; img.alt = "";
+      var thumb = el("a", "cart-thumb"); thumb.href = base + "prints/" + line.slug + ".html"; thumb.appendChild(img);
+      row.appendChild(thumb);
+      var info = el("div", "cart-info");
+      info.appendChild(el("span", "cart-title", line.title));
+      info.appendChild(el("span", "cart-meta", "Limited print · " + money(unit(line))));
+      var qty = el("div", "cart-qty");
+      var minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "One fewer of " + line.title);
+      var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "One more of " + line.title);
+      minus.addEventListener("click", function () { setQty(line.slug, line.qty - 1); });
+      plus.addEventListener("click", function () { setQty(line.slug, line.qty + 1); });
+      qty.appendChild(minus); qty.appendChild(el("span", null, String(line.qty))); qty.appendChild(plus);
+      var rm = el("button", "cart-remove", "Remove"); rm.type = "button";
+      rm.addEventListener("click", function () { setQty(line.slug, 0); });
+      qty.appendChild(rm);
+      info.appendChild(qty);
+      row.appendChild(info);
+      row.appendChild(el("span", "cart-price", money(unit(line) * line.qty)));
+      list.appendChild(row);
     });
-    window.ShopifyBuy.UI.onReady(client).then(function (ui) {
-      var options = {
-        cart: { startOpen: false, popup: false, text: { title: "Your prints", total: "Subtotal", button: "Checkout" },
-          styles: { cart: { "background-color": "#0A0A0A", color: "#fff" }, button: { "background-color": "#fff", color: "#0A0A0A", "border-radius": "0", "font-family": "Helvetica Neue, Helvetica, Arial, sans-serif", ":hover": { "background-color": "#C9A34E" } } } },
-        toggle: { sticky: false, styles: { toggle: { display: "none" } } },
-      };
-      var cartNode = document.createElement("div");
-      document.body.appendChild(cartNode);
-      ui.createComponent("cart", { node: cartNode, options: options }).then(function (cart) {
-        function sync() { if (cartCount && cart.model) cartCount.textContent = cart.model.lineItems.reduce(function (n, li) { return n + li.quantity; }, 0); }
-        sync();
-        var cartLink = document.querySelector("[data-cart]");
-        if (cartLink) cartLink.addEventListener("click", function (e) { e.preventDefault(); cart.open(); });
+    panel.appendChild(list);
 
-        if (product && addBtn && product.getAttribute("data-shopify-id")) {
-          var id = product.getAttribute("data-shopify-id");
-          client.product.fetch(id).then(function (p) {
-            var variant = p.variants[0];
-            addBtn.addEventListener("click", function () {
-              var qty = parseInt((document.querySelector("[data-qty]") || {}).value || "1", 10) || 1;
-              cart.addVariantToCart(variant, qty).then(function () { sync(); cart.open(); });
-            });
-          });
+    var total = el("div", "cart-total");
+    total.appendChild(el("span", "label label-stone", "Subtotal"));
+    total.appendChild(el("span", "cart-sum", money(cart.reduce(function (s, l) { return s + unit(l) * l.qty; }, 0))));
+    panel.appendChild(total);
+
+    var go = el("button", "btn btn-block cart-go", "Check out");
+    go.type = "button";
+    go.addEventListener("click", function () { checkout(go); });
+    panel.appendChild(go);
+
+    var ship = el("p", "cart-ship");
+    ship.appendChild(document.createTextNode("Ships within the United States. Payment is taken securely by Stripe. Buying from another country? "));
+    var write = el("a", null, config.email && config.email.indexOf("@") !== -1 ? "Write to " + config.email : "Send a note");
+    write.href = config.email && config.email.indexOf("@") !== -1 ? "mailto:" + config.email + "?subject=" + encodeURIComponent("Shipping outside the United States") : base + "contact.html";
+    ship.appendChild(write);
+    ship.appendChild(document.createTextNode(" and Roosevelt will arrange it with you."));
+    panel.appendChild(ship);
+  }
+
+  function setQty(slug, qty) {
+    cart = cart.map(function (l) { return l.slug === slug ? Object.assign({}, l, { qty: Math.min(MAX_QTY, qty) }) : l; })
+      .filter(function (l) { return l.qty >= 1; });
+    save(); render();
+  }
+
+  function add(item, qty) {
+    var found = cart.filter(function (l) { return l.slug === item.slug; })[0];
+    if (found) found.qty = Math.min(MAX_QTY, found.qty + qty);
+    else cart.push({ slug: item.slug, title: item.title, image: item.image, price: item.price, qty: Math.min(MAX_QTY, qty) });
+    save();
+  }
+
+  function checkout(btn) {
+    btn.disabled = true;
+    btn.textContent = "Opening checkout";
+    fetch(api + "/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: cart.map(function (l) { return { slug: l.slug, quantity: l.qty }; }) }),
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.data.url) { location.href = res.data.url; return; }
+        if (res.data.unavailable && res.data.unavailable.length) {
+          cart = cart.filter(function (l) { return res.data.unavailable.indexOf(l.slug) === -1; });
+          save();
         }
+        notice2 = res.data.error || "Checkout is not available right now. Please try again.";
+        render();
+      })
+      .catch(function () {
+        notice2 = "Checkout could not be reached. Please check your connection and try again.";
+        render();
       });
+  }
+
+  var cartLink = document.querySelector("[data-cart]");
+  if (cartLink) cartLink.addEventListener("click", function (e) { e.preventDefault(); openCart(); });
+
+  if (product && addBtn) {
+    var item = {
+      slug: product.getAttribute("data-product"),
+      title: product.getAttribute("data-title"),
+      image: product.getAttribute("data-image"),
+      price: Number(product.getAttribute("data-price")) || 0,
+    };
+    var available = true;
+    addBtn.addEventListener("click", function () {
+      if (!available) { location.href = base + "contact.html"; return; }
+      var q = parseInt((document.querySelector("[data-qty]") || {}).value || "1", 10);
+      add(item, q >= 1 ? q : 1);
+      openCart();
     });
   }
+
+  // Stripe decides what is for sale and at what price.
+  fetch(api + "/catalog")
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(function (d) {
+      catalog = d.items || {};
+      if (product && addBtn && !catalog[item.slug]) {
+        available = false;
+        addBtn.textContent = "Ask about this print";
+      }
+      if (drawer.classList.contains("is-open")) render();
+    })
+    .catch(function () {});
+
+  // Back from Stripe.
+  var order = /[?&]order=(thanks|cancelled)/.exec(location.search);
+  if (order) {
+    if (order[1] === "thanks") {
+      cart = []; save();
+      notice2 = "Thank you. Your order is in, and a receipt is on its way to your email.";
+      openCart();
+    }
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
+  render();
 })();

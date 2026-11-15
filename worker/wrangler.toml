@@ -1,0 +1,11 @@
+# Cloudflare Worker that opens Stripe checkout for rooseveltwashington.art.
+# Deploy from this folder with:  npx wrangler deploy
+# Then add the key once with:    npx wrangler secret put STRIPE_SECRET_KEY
+name = "rw-checkout"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE_URL = "https://rooseveltwashington.art"
+SHIP_TO = "US"
+# SHIPPING_RATE_ID = "shr_..."   # optional: a shipping rate created in Stripe

@@ -1,20 +1,21 @@
 # rooseveltwashington.art
 
-Static website for artist Roosevelt Washington. Four pages — Home, About, Shop, Contact — plus one page per print. Shopify handles checkout; the site itself is plain HTML, CSS and a little JavaScript, built from two JSON files.
+Static website for artist Roosevelt Washington. Four pages — Home, About, Shop, Contact — plus one page per print. Stripe handles checkout; the site itself is plain HTML, CSS and a little JavaScript, built from two JSON files.
 
 Design rules live in the Claude Design canvas ("Roosevelt Washington — rooseveltwashington.art", Style guide and Site guide artboards). Short version: black ground, white type, Helvetica, every painting shown whole inside a white mat, no shadows, no rounded corners, Instagram is the only social link, no talk of equipment or shipping on the page.
 
 ## Layout
 
 ```
-data/site.json        name, domain, email, Instagram, hero painting, Shopify settings
+data/site.json        name, domain, email, Instagram, hero painting, Stripe checkout settings
 data/products.json    one entry per print — this is the file you edit most
 src/pages/*.html      page templates (home, shop, print, about, contact, privacy, terms)
 src/partials/*.html   head, header, footer
 src/css/site.css      the whole stylesheet
-src/js/shop.js        shop filters + Shopify Buy Button wiring
+src/js/shop.js        lightbox, contact form, shop filters, cart
 public/images/        artwork and photos (copied to dist/images)
 build.mjs             turns the above into dist/
+worker/               Cloudflare Worker that opens Stripe checkout (deployed separately)
 dist/                 the built site (not committed)
 ```
 
@@ -38,25 +39,29 @@ npm run dev       # build + local preview at http://localhost:4173
    - `image`, `alt`, `story`, optional `short` (one line used on Home)
    - `details` — two detail crops: `position` (CSS object-position) and `zoom`
    - `context` — optional photos of the piece in the studio or on a wall
-   - `shopify_product_id` — from Shopify, once the product exists there
 3. `npm run build`. The print page, the Shop card and the Home release update together.
 4. Commit and push to `main`. GitHub Pages rebuilds and deploys on its own (about a minute).
 
 `home_release_count` in `data/site.json` controls how many works the Home page shows (default 5). The first entries in `products.json` are the current release; move older ones down the list.
 
-## Shopify
+## Checkout (Stripe + a Cloudflare Worker)
 
-The site stays static; Shopify runs the cart and payment.
+The site stays static. The cart lives in the visitor's browser. Stripe takes the payment on its own hosted page and emails the receipt. The one server piece is `worker/index.js`, a Cloudflare Worker (free plan) that holds the Stripe key and opens the checkout page.
 
-1. Create the store (Starter plan is enough for Buy Button checkout; Basic has lower card fees).
-2. Create one product per print. Price $500, one variant (16 × 20 in), inventory = edition size so it sells out on its own.
-3. Enable the **Buy Button** sales channel and create a Storefront access token.
-4. In `data/site.json` set `shopify.enabled: true`, `shopify.domain` (`your-store.myshopify.com`) and `shopify.storefront_access_token`.
-5. Put each product's Storefront ID in `shopify_product_id` in `products.json`.
-6. In Shopify, Settings > Policies: paste the text of `privacy.html` and `terms.html` (returns, shipping and terms of service) so the checkout links to the same wording as the site. Shopify's checkout shows its own cookie consent where the law requires it.
-7. Rebuild and deploy. "Add to cart" and the Cart link in the header go live; the cart drawer is styled to match the site.
+Stripe is the catalogue. A print can be bought online when Stripe has an active product whose **name is the print's title** ("Father's Love" matches the slug `fathers-love`) and which has a one-time default price. The price charged is the Stripe price. A print with no matching Stripe product shows "Ask about this print" and sends the visitor to the contact page.
 
-Until `shopify.enabled` is true, the buttons are inert and show "Checkout opens soon" when clicked.
+Set up once:
+
+1. Stripe: create a restricted API key with Products read, Prices read and Checkout Sessions write.
+2. Cloudflare: deploy the Worker (`cd worker && npx wrangler deploy`, or paste `worker/index.js` into a new Worker in the dashboard). Add the key as the secret `STRIPE_SECRET_KEY`. Variables: `SITE_URL` (`https://rooseveltwashington.art`), `SHIP_TO` (`US`), and optionally `SHIPPING_RATE_ID` (a shipping rate created in Stripe; unset means no shipping charge).
+3. In `data/site.json` set `stripe.enabled: true` and `stripe.api` to the Worker's address (no trailing slash). Rebuild and push.
+4. Stripe: Settings > Business > Customer emails: turn on emails for successful payments and refunds.
+
+Adding a print to the shop after that: add it to `data/products.json` as below, and create the product in Stripe with the same title, a price and a photo. No ids to copy.
+
+Checkout collects a US shipping address and a phone number. Buyers elsewhere are pointed to the email address in the cart. Stripe does not count stock: when an edition sells out, archive the product in Stripe and the button changes to "Ask about this print" within a minute.
+
+Until `stripe.enabled` is true, the buttons are inert and show "Checkout opens soon" when clicked.
 
 ## Contact form
 
@@ -83,5 +88,5 @@ Settings that live in the repo's Pages settings, not in the code: custom domain 
 ## Before launch
 
 - Replace the 800 px artwork files with full-resolution scans or photos.
-- Fill `[EDITION SIZE]`, `[PAPER STOCK]` and `[EMAIL ADDRESS]`.
+- Fill `[EDITION SIZE]` and `[PAPER STOCK]`.
 - Confirm the work titles with Roosevelt (his file names were used).

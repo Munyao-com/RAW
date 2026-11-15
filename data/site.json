@@ -3,7 +3,7 @@
   "domain": "rooseveltwashington.art",
   "tagline": "Fine art, by hand.",
   "description": "Original works in oil, pastel, charcoal and more, and limited prints, by artist Roosevelt Washington.",
-  "email": "[EMAIL ADDRESS]",
+  "email": "hello@rooseveltwashington.art",
   "instagram": "https://instagram.com/rooseveltwashington46",
   "form_action": "",
   "studio": "Virginia, USA",
@@ -11,9 +11,8 @@
   "home_release_count": 5,
   "year": "2026",
   "noindex": false,
-  "shopify": {
+  "stripe": {
     "enabled": false,
-    "domain": "",
-    "storefront_access_token": ""
+    "api": ""
   }
 }

@@ -63,7 +63,7 @@ function page({ file, template, title, description, canonical, ogImage, pageId, 
   console.log("built", file);
 }
 
-const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}` });
+const decorate = (p) => ({ ...p, year_dot: p.year ? ` · ${p.year}` : "", price_fmt: `$${p.price}`, title_attr: esc(p.title) });
 const P = products.map(decorate);
 const bySlug = Object.fromEntries(P.map((p) => [p.slug, p]));
 const printUrl = (p, base = "") => `${base}prints/${p.slug}.html`;
@@ -207,7 +207,7 @@ cpSync(join(ROOT, "public"), join(ROOT, "dist"), { recursive: true });
 mkdirSync(join(ROOT, "dist/css"), { recursive: true });
 mkdirSync(join(ROOT, "dist/js"), { recursive: true });
 cpSync(join(ROOT, "src/css/site.css"), join(ROOT, "dist/css/site.css"));
-writeFileSync(join(ROOT, "dist/js/shop.js"), read("src/js/shop.js").replace("__SHOPIFY_CONFIG__", JSON.stringify(site.shopify)));
+writeFileSync(join(ROOT, "dist/js/shop.js"), read("src/js/shop.js").replace("__SHOP_CONFIG__", JSON.stringify({ ...site.stripe, email: site.email })));
 writeFileSync(join(ROOT, "dist/_redirects"), "/index  /  301\n");
 const aiBots = ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "anthropic-ai", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Bingbot", "Amazonbot", "cohere-ai", "DuckAssistBot", "YouBot"];
 writeFileSync(join(ROOT, "dist/robots.txt"), site.noindex

@@ -2,7 +2,7 @@
   "name": "rooseveltwashington-art",
   "version": "0.1.0",
   "private": true,
-  "description": "rooseveltwashington.art — static site for artist Roosevelt Washington, with Shopify checkout.",
+  "description": "rooseveltwashington.art — static site for artist Roosevelt Washington, with Stripe checkout.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

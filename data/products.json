@@ -45,8 +45,7 @@
         "alt": "The artist beside Innocence at the de Young Museum",
         "caption": "The artist with the work"
       }
-    ],
-    "shopify_product_id": ""
+    ]
   },
   {
     "slug": "fathers-love",
@@ -79,8 +78,7 @@
         "caption": "Detail · The child"
       }
     ],
-    "context": [],
-    "shopify_product_id": ""
+    "context": []
   },
   {
     "slug": "provider",
@@ -112,8 +110,7 @@
         "caption": "Detail · The sling"
       }
     ],
-    "context": [],
-    "shopify_product_id": ""
+    "context": []
   },
   {
     "slug": "sisters-love",
@@ -145,8 +142,7 @@
         "caption": "Detail · The brother"
       }
     ],
-    "context": [],
-    "shopify_product_id": ""
+    "context": []
   },
   {
     "slug": "cool-breeze",
@@ -178,8 +174,7 @@
         "caption": "Detail · The dock"
       }
     ],
-    "context": [],
-    "shopify_product_id": ""
+    "context": []
   },
   {
     "slug": "young-man-overcoming-obstacle",
@@ -211,7 +206,6 @@
         "caption": "Detail · The light"
       }
     ],
-    "context": [],
-    "shopify_product_id": ""
+    "context": []
   }
 ]
