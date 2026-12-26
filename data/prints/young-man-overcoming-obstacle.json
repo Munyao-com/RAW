@@ -1,0 +1,29 @@
+{
+  "title": "Young Man Overcoming Obstacle",
+  "image": "/images/prints/young-man.jpg",
+  "medium": "Charcoal",
+  "year": "",
+  "story": "A boy reading in bed by the light of a window. Drawn in charcoal.",
+  "price": 500,
+  "tags": [
+    "black-and-white"
+  ],
+  "home": false,
+  "alt": "Young Man Overcoming Obstacle — a boy reading in bed by window light, charcoal",
+  "photos": [],
+  "number": 6,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "60% 35%",
+      "zoom": 2.0,
+      "caption": "Detail · The reader"
+    },
+    {
+      "position": "30% 50%",
+      "zoom": 2.0,
+      "caption": "Detail · The light"
+    }
+  ]
+}

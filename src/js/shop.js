@@ -30,7 +30,7 @@
     meta = meta || {};
     boxTitle.textContent = meta.title || "";
     boxPrice.textContent = meta.price || "";
-    if (meta.href) { boxBuy.href = meta.href; boxBuy.style.display = ""; } else { boxBuy.style.display = "none"; }
+    if (meta.href) { boxBuy.href = meta.href; boxBuy.textContent = meta.linkText || "Buy this print"; boxBuy.style.display = ""; } else { boxBuy.style.display = "none"; }
     box.classList.add("is-open"); document.body.style.overflow = "hidden";
   }
   function closeBox() { box.classList.remove("is-open"); boxImg.src = ""; document.body.style.overflow = ""; }
@@ -45,7 +45,7 @@
       e.preventDefault();
       var img = a.querySelector("img");
       var card = a.closest(".card");
-      openBox(img.src, img.alt, { title: card.getAttribute("data-title"), price: card.getAttribute("data-price"), href: card.getAttribute("data-href") });
+      openBox(img.src, img.alt, { title: card.getAttribute("data-title"), price: card.getAttribute("data-price"), href: card.getAttribute("data-href"), linkText: card.getAttribute("data-link-text") });
     });
   });
 

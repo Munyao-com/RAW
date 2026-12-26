@@ -6,7 +6,11 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "test": "node --test",
     "dev": "node build.mjs && npx --yes serve dist -l 4173"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
 }

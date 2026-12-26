@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ART = os.path.join(ROOT, "public/images/innocence.jpg")
+ART = os.path.join(ROOT, "public/images/prints/innocence.jpg")
 OUT = os.path.join(ROOT, "public/images/share.jpg")
 W, H = 1200, 630
 INK, WHITE, BONE, GOLD, STONE = (10, 10, 10), (255, 255, 255), (212, 208, 200), (201, 163, 78), (163, 163, 163)

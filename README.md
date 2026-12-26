@@ -1,6 +1,6 @@
 # rooseveltwashington.art
 
-Static website for artist Roosevelt Washington. Four pages — Home, About, Shop, Contact — plus one page per print. Stripe handles checkout; the site itself is plain HTML, CSS and a little JavaScript, built from two JSON files.
+Static website for artist Roosevelt Washington. Four pages — Home, About, Shop, Contact — plus one page per print. Stripe handles checkout; the site itself is plain HTML, CSS and a little JavaScript, built from small JSON files.
 
 Design rules live in the Claude Design canvas ("Roosevelt Washington — rooseveltwashington.art", Style guide and Site guide artboards). Short version: black ground, white type, Helvetica, every painting shown whole inside a white mat, no shadows, no rounded corners, Instagram is the only social link, no talk of equipment or shipping on the page.
 
@@ -8,12 +8,15 @@ Design rules live in the Claude Design canvas ("Roosevelt Washington — rooseve
 
 ```
 data/site.json        name, domain, email, Instagram, hero painting, Stripe checkout settings
-data/products.json    one entry per print — this is the file you edit most
+data/prints/*.json    one file per print — Roosevelt edits these in Pages CMS
 src/pages/*.html      page templates (home, shop, print, about, contact, privacy, terms)
 src/partials/*.html   head, header, footer
 src/css/site.css      the whole stylesheet
 src/js/shop.js        lightbox, contact form, shop filters, cart
 public/images/        artwork and photos (copied to dist/images)
+public/images/prints/ the prints' photos at full size (the build publishes smaller web copies)
+.pages.yml            the form Roosevelt sees in Pages CMS
+prints.mjs            reads the prints, prepares their photos, leaves out bad entries
 build.mjs             turns the above into dist/
 worker/               Cloudflare Worker that opens Stripe checkout (deployed separately)
 dist/                 the built site (not committed)
@@ -21,28 +24,40 @@ dist/                 the built site (not committed)
 
 ## Build
 
-Requires Node 18+. No dependencies to install.
+Requires Node 20.9+. One dependency, `sharp`, prepares the photos.
 
 ```
+npm ci            # once
+npm test          # builds a scratch copy with sample prints, good and bad
 npm run build     # writes dist/
 npm run dev       # build + local preview at http://localhost:4173
 ```
 
-## Adding a print (the monthly release)
+## Adding a print
 
-1. Add the photo to `public/images/` as a JPG, at least 2400 px on the long side, named after the work (`provider.jpg`).
-2. Add an entry to `data/products.json`. Copy an existing one. Fields:
-   - `slug` — lowercase, hyphens; becomes the page URL `prints/<slug>.html`
-   - `number` — two digits, in release order
-   - `title`, `medium`, `year`, `subject`, `tags` (`family`, `landscape`, `black-and-white`)
-   - `price` (number), `size`, `paper` (prints are open editions; the `edition` field is not shown)
-   - `image`, `alt`, `story`, optional `short` (one line used on Home)
-   - `details` — two detail crops: `position` (CSS object-position) and `zoom`
-   - `context` — optional photos of the piece in the studio or on a wall
-3. `npm run build`. The print page, the Shop card and the Home release update together.
-4. Commit and push to `main`. GitHub Pages rebuilds and deploys on its own (about a minute).
+Roosevelt does this himself at [app.pagescms.org](https://app.pagescms.org), a free editor that saves to this repo. He signs in with his email address and a code; he has no GitHub account and no access to the code. Each save is a commit to `main`, so the site publishes itself about two minutes later. `.pages.yml` describes the form.
 
-`home_release_count` in `data/site.json` controls how many works the Home page shows (default 5). The first entries in `products.json` are the current release; move older ones down the list.
+By hand: copy a file in `data/prints/`, put the photo in `public/images/prints/`, push to `main`. Fields:
+
+- `title` and `image` are required. Everything else can be missing.
+- `medium`, `year`, `story`, `alt` (what the photo shows), `tags` (`family`, `landscape`, `black-and-white`)
+- `price` — empty means not for sale: the page shows the work with "Ask about this work" and no cart
+- `home` — shown on the Home page. If none is, Home shows the first `home_release_count` from `data/site.json`
+- `photos` — more photos of the work, each with a `caption`
+- Not in the form, kept when Roosevelt saves: `number` (place in the order; new prints follow the last one, oldest first), `size`, `paper`, `details` (close-ups: `position` is a CSS object-position, `zoom` a number)
+
+The page address comes from the title (`Father's Love` is `prints/fathers-love.html`), so changing a title changes the address.
+
+What the build does with photos: turns them the right way up, caps the long side at 2000 px, saves a JPG, and removes hidden data such as the GPS location a phone adds. JPG, PNG and WebP work.
+
+An entry with no title, no photo or an unreadable photo is left out and named in the build log as a warning; the rest of the site still publishes. If no print can be read at all, the build fails and the live site stays as it was.
+
+### Setting up Pages CMS (once)
+
+1. Sign in at app.pagescms.org with a GitHub account that can write to this repo, and install the Pages CMS GitHub App on this repo only.
+2. Open the repo, go to **Collaborators**, choose **Invite collaborator**, enter Roosevelt's email address.
+
+To take his access away, remove him on the same screen.
 
 ## Checkout (Stripe + a Cloudflare Worker)
 
@@ -57,7 +72,7 @@ Set up once:
 3. In `data/site.json` set `stripe.enabled: true` and `stripe.api` to the Worker's address (no trailing slash). Rebuild and push.
 4. Stripe: Settings > Business > Customer emails: turn on emails for successful payments and refunds.
 
-Adding a print to the shop after that: add it to `data/products.json` as below, and create the product in Stripe with the same title, a price and a photo. No ids to copy.
+Adding a print to the shop after that: add it as above, and create the product in Stripe with the same title, a price and a photo. No ids to copy.
 
 Checkout collects a US shipping address and a phone number. Buyers elsewhere are pointed to the email address in the cart. Stripe does not count stock: to stop selling a print, archive the product in Stripe and the button changes to "Ask about this print" within a minute.
 
@@ -87,5 +102,5 @@ Settings that live in the repo's Pages settings, not in the code: custom domain 
 
 ## Before launch
 
-- Replace the 800 px artwork files with full-resolution scans or photos.
+- Replace the 800 px artwork files with full-resolution scans or photos (Roosevelt can, in Pages CMS).
 - Confirm the work titles with Roosevelt (his file names were used).

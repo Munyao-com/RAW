@@ -1,0 +1,29 @@
+{
+  "title": "Provider",
+  "image": "/images/prints/provider.jpg",
+  "medium": "Pastel pencil",
+  "year": "2025",
+  "story": "A child carried close while the work goes on. Every bead, strand and fold of cloth is drawn by hand.",
+  "price": 500,
+  "tags": [
+    "family"
+  ],
+  "home": true,
+  "alt": "Provider — a baby carried in a woven sling, pastel pencil",
+  "photos": [],
+  "number": 3,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "45% 25%",
+      "zoom": 2.0,
+      "caption": "Detail · The face"
+    },
+    {
+      "position": "50% 75%",
+      "zoom": 2.0,
+      "caption": "Detail · The sling"
+    }
+  ]
+}

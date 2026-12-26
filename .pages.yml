@@ -1,0 +1,106 @@
+# The form Roosevelt uses to add and change prints, at app.pagescms.org.
+# Docs: https://pagescms.org/docs/reference
+media:
+  - name: photos
+    label: Photos
+    input: public/images/prints
+    output: /images/prints
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 20MB
+
+content:
+  - name: prints
+    label: Prints
+    type: collection
+    path: data/prints
+    format: json
+    filename: '{year}-{month}-{day}-{primary}.json'
+    subfolders: false
+    create:
+      label: Add a print
+    view:
+      primary: title
+      fields: [image, title, price, home]
+      sort: [title, price]
+      search: [title, story]
+      default:
+        sort: title
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: The name of the work. For a print you sell, use the same name in Stripe.
+        options:
+          maxlength: 80
+      - name: image
+        label: Photo
+        type: image
+        required: true
+        description: Tap Upload and pick one photo. A big photo is fine. The site makes it smaller.
+      - name: medium
+        label: Made with
+        type: string
+        description: For example, Pastel pencil on paper.
+      - name: year
+        label: Year
+        type: string
+        description: The year you made it. You can leave this empty.
+        options:
+          maxlength: 10
+      - name: story
+        label: Story
+        type: text
+        description: One to three sentences about the work.
+      - name: price
+        label: Price in dollars
+        type: number
+        description: Only the number, like 500. Use the same price in Stripe. Leave it empty if you are not selling this work.
+        options:
+          min: 0
+      - name: tags
+        label: Groups
+        type: select
+        description: The groups people can pick on the Shop page.
+        options:
+          multiple: true
+          values:
+            - { value: family, label: Family }
+            - { value: landscape, label: Landscape }
+            - { value: black-and-white, label: Black & white }
+      - name: home
+        label: Show on the Home page
+        type: boolean
+        default: false
+        description: Every work shows on the Shop page. Switch this on to show it on the Home page too.
+      - name: alt
+        label: What the photo shows
+        type: string
+        description: One line for people who cannot see the photo. For example, a boy reading in bed by a window.
+      - name: photos
+        label: More photos
+        type: object
+        list:
+          max: 6
+          collapsible:
+            collapsed: true
+            summary: '{fields.caption}'
+        description: More photos of the same work, like one in your studio. You can leave this empty.
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            required: true
+          - name: caption
+            label: Words under the photo
+            type: string
+          - name: alt
+            label: What the photo shows
+            type: string
+
+settings:
+  content:
+    # Keeps the parts of each entry that are not in the form (number, size, paper, close-ups).
+    merge: true

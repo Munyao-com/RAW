@@ -1,0 +1,29 @@
+{
+  "title": "Sister's Love",
+  "image": "/images/prints/sisters-love.jpg",
+  "medium": "Pastel pencil",
+  "year": "",
+  "story": "A sister carrying her brother on her back under an open sky. The beads, the cloth and the two faces are each built up layer by layer.",
+  "price": 500,
+  "tags": [
+    "family"
+  ],
+  "home": true,
+  "alt": "Sister's Love — a young girl carrying her little brother on her back, pastel pencil",
+  "photos": [],
+  "number": 4,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "40% 15%",
+      "zoom": 2.0,
+      "caption": "Detail · The sister"
+    },
+    {
+      "position": "70% 25%",
+      "zoom": 2.0,
+      "caption": "Detail · The brother"
+    }
+  ]
+}

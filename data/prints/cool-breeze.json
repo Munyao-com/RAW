@@ -1,0 +1,29 @@
+{
+  "title": "Cool Breeze",
+  "image": "/images/prints/cool-breeze.jpg",
+  "medium": "Pastel on paper",
+  "year": "",
+  "story": "A quiet dock at the end of the day. One of the artist's landscapes.",
+  "price": 500,
+  "tags": [
+    "landscape"
+  ],
+  "home": true,
+  "alt": "Cool Breeze — a wooden dock on a still river at golden hour, pastel",
+  "photos": [],
+  "number": 5,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "20% 20%",
+      "zoom": 2.0,
+      "caption": "Detail · The light"
+    },
+    {
+      "position": "70% 70%",
+      "zoom": 2.0,
+      "caption": "Detail · The dock"
+    }
+  ]
+}

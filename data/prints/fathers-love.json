@@ -1,0 +1,30 @@
+{
+  "title": "Father's Love",
+  "image": "/images/prints/fathers-love.jpg",
+  "medium": "Charcoal and pastel pencil",
+  "year": "",
+  "story": "A father asleep with his newborn against his chest. Drawn in black and white so nothing distracts from the hold.",
+  "price": 500,
+  "tags": [
+    "family",
+    "black-and-white"
+  ],
+  "home": true,
+  "alt": "Father's Love — a father asleep with his newborn against his chest, charcoal",
+  "photos": [],
+  "number": 2,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "55% 25%",
+      "zoom": 2.0,
+      "caption": "Detail · The father"
+    },
+    {
+      "position": "60% 65%",
+      "zoom": 2.0,
+      "caption": "Detail · The child"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Innocence",
+  "image": "/images/prints/innocence.jpg",
+  "medium": "Pastel pencil on paper",
+  "year": "2024",
+  "story": "A newborn asleep in a father's hands. Roosevelt drew this piece to show the quiet strength of Black fathers, a side of family life he feels the world does not see enough. Look closely at the fingers and the folds of skin: every one is built from hundreds of fine strokes of pastel pencil. It is the work that opened the door to the de Young Museum.",
+  "price": 500,
+  "tags": [
+    "family"
+  ],
+  "home": true,
+  "alt": "Innocence — a sleeping newborn cradled in a father's hands, pastel pencil",
+  "photos": [
+    {
+      "image": "/images/prints/studio.jpg",
+      "caption": "In progress · The studio",
+      "alt": "Roosevelt drawing Innocence at the easel from a photo reference"
+    },
+    {
+      "image": "/images/prints/deyoung-1.jpg",
+      "caption": "On the wall · de Young Open, San Francisco",
+      "alt": "Innocence framed on the wall at the de Young Open, with the artist and a guest"
+    },
+    {
+      "image": "/images/prints/deyoung-2.jpg",
+      "caption": "The artist with the work",
+      "alt": "The artist beside Innocence at the de Young Museum"
+    }
+  ],
+  "number": 1,
+  "size": "16 × 20 in",
+  "paper": "Museum-quality acid-free paper",
+  "details": [
+    {
+      "position": "48% 30%",
+      "zoom": 2.2,
+      "caption": "Detail · The face"
+    },
+    {
+      "position": "40% 70%",
+      "zoom": 2.0,
+      "caption": "Detail · The hands"
+    }
+  ]
+}
